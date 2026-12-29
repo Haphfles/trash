@@ -5,51 +5,18 @@
 @media (orientation:landscape){.phone #bar{flex-direction:column;align-items:flex-end;right:env(safe-area-inset-right);left:auto}.phone #bar button{padding:10px 12px}.phone #panel{right:auto;left:calc(env(safe-area-inset-left) + 8px);top:8px;max-height:92vh}}</style>
 <canvas id="c"></canvas><div id="say">Loading</div><div id="panel" hidden></div><div id="note" hidden></div><div id="help">W push · A D lean · S brake · hold Space, let go to pop<br>with the arrows as you let go: ← kickflip, → heelflip, ↓ shuvit, ↑ 360 shuvit, ← ↓ varial, ← ↑ 360 flip · Q E hold in the air: turn 180, or slide on an edge<br>↓ ↑ hold while rolling: manual, nose manual · R up again, or back to the start · V the filmer changes sides · F he messes up · B start here · J next place · N night · C weather · 1 to 5 shots · G look · K music · U sound · M map · O camera · H hide</div><script>
 // Which version: the full one needs WebGPU and a strong graphics chip; phones and weak computers get the light one. ?full and ?light choose by hand.
-(function(){ var q=new URLSearchParams(location.search),V='4fcf48',say=document.getElementById('say'),ready=false,store={get:function(k){try{return sessionStorage.getItem(k)}catch(e){}},set:function(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+(function(){ var q=new URLSearchParams(location.search),V='e20acb',say=document.getElementById('say'),ready=false,store={get:function(k){try{return sessionStorage.getItem(k)}catch(e){}},set:function(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
   var touch=matchMedia('(pointer: coarse)').matches&&navigator.maxTouchPoints>0,died=store.get('trying'),light=q.has('light')||q.has('phone')||(!q.has('full')&&(touch||!navigator.gpu||store.get('light')||died));
   function go(k){ var u=new URLSearchParams(location.search); u.delete('full'); u.delete('light'); u.delete('low'); if(k)u.set(k,''); location.search=u.toString().replace(/=(&|$)/g,'$1'); }
   window.ready=function(){ ready=true; setTimeout(function(){ store.set('trying',null); },15000); }; // a phone that runs out of memory reloads the page by itself: the mark is then still there
   window.stopped=function(m){ if(ready&&!/graphics/.test(m))return; store.set('trying',null); say.hidden=false; say.innerHTML='<div><p></p><button></button></div>'; say.style.pointerEvents='auto'; say.style.zIndex=20; say.querySelector('p').textContent='It stopped at: '+(window.stage||'start')+'. '+m+' (version '+V+(light?', light':', full')+')'; var b=say.querySelector('button'); b.textContent=light?'Try again, lighter':'Try the light version'; b.style.cssText='font:inherit;color:#fff;background:none;border:1px solid #fff9;border-radius:4px;padding:10px 18px'; b.onclick=function(){go(light?'low':'light')}; };
   window.tooSlow=function(){ store.set('light','1'); store.set('trying',null); location.reload(); };
-  addEventListener('error',function(e){ if(!ready)window.stopped(e.message||'a file did not load'); },true); addEventListener('unhandledrejection',function(e){ if(!ready)window.stopped(String(e.reason&&e.reason.message||e.reason)); });
+  addEventListener('error',function(e){ if(/\/games\.js/.test(e.target&&e.target.src||'')||e.message==='Script error.')return; /* the shared switch is not part of the game: it may fail */ if(!ready)window.stopped(e.message||'a file did not load'); },true); addEventListener('unhandledrejection',function(e){ if(!ready)window.stopped(String(e.reason&&e.reason.message||e.reason)); });
   if(died==='light')window.wasKilled=true; if(died==='full')store.set('light','1'); store.set('trying',light?'light':'full'); addEventListener('pagehide',function(){ store.set('trying',null); });
   setTimeout(function(){ if(!ready)window.stopped('nothing for 90 seconds'); },90000);
   function load(l){ light=l; window.light=l; var s=document.createElement('script'); s.type='module'; s.src=(l?'lite.js':'main.js')+'?v='+V; s.onerror=function(){window.stopped('the game file did not load')}; document.body.appendChild(s); }
   if(light)load(true); else navigator.gpu.requestAdapter().then(function(a){ load(!a||!!(a.info&&a.info.isFallbackAdapter)||!!a.isFallbackAdapter); },function(){load(true)});
 })();</script>
-<!-- The switch between the games: the same code on all of them, so change it everywhere or not at all. opening.ts says when it shows (body.menu). -->
-<script type="module">
-const GAME = 'Trash', ICON = '<path d="M4 9H14.5Q16 9 16 10.5V17.5Q16 19 14.5 19H4Q2.5 19 2.5 17.5V10.5Q2.5 9 4 9ZM16 12.2L21.5 9.8V18.2L16 15.8M4.5 9V5H13V9M5.2 11.8H13.3V16.2H5.2Z"/><path class="ey" d="M7.6 14v.01M10.9 14v.01"/>';
-const MAN = '<path d="M12 2.2L11.2 2.3L10.4 2.7L10.1 3L9.9 3.3L9.7 4.1L9.6 5L9.8 5.8L10.2 6.5L10.8 7L11 7.3L11 7.8L10.7 7.9L9.5 8.1L8.7 8.5L8.4 8.8L8.2 9.1L8.1 9.5L8.1 10L8.5 14.5L8.7 14.8L15.3 14.8L15.5 14.5L15.9 10L15.9 9.5L15.8 9.1L15.6 8.8L15.3 8.5L14.9 8.3L14.1 8L13.3 7.9L13 7.8L13 7.3L13.2 7L13.8 6.5L14.2 5.8L14.3 5.4L14.4 4.5L14.2 3.7L13.9 3L13.6 2.7L12.8 2.3L12 2.2ZM8.1 9.8L7.5 10.9L7.1 12.1L6.9 13.7L6.9 15.2M15.9 9.8L16.5 10.9L16.9 12.1L17.1 13.7L17.1 15.2M10.2 14.8L10.2 21.5L10.1 21.6L8.6 21.6M13.8 14.8L13.8 21.5L13.9 21.6L15.4 21.6M10.2 21.6L9.9 21.6M13.8 21.6L14.1 21.6M12 5.9L12.5 5.8L12.9 5.5L12.5 5.8L12 5.9L11.5 5.8L11.1 5.5L11.5 5.8L12 5.9M10 3.5L10.4 2.7L10.8 2.3L11 2.2L11.6 2.1L12.1 2.3L12.9 2L13.2 2.1L13.4 2.2L13.6 2.4L13.9 3L14 3.5"/><path class="ey" d="M11.15 4.3v.01M12.85 4.3v.01"/>';
-const PAD = '<path d="M7.5 7H16.5C20 7 21.5 11 21.8 15C22 18.3 18.8 18.8 17 16L16 14.5H8L7 16C5.2 18.8 2 18.3 2.2 15C2.5 11 4 7 7.5 7ZM8 9.3V12.3M6.5 10.8H9.5"/><path class="ey" d="M15 11.8v.01M17 9.8v.01"/>'; // the games after it
-const GAMES = [
-  ['Dublin', 'https://beforeidie.live/'],
-  ['Lukeni', 'https://haphfles.github.io/voltadomundo/'],
-  ['Trash', 'https://haphfles.github.io/trash/'],
-  ['xxx', 'https://haphfles.github.io/xxx/'],
-  ['Pipa', 'https://haphfles.github.io/Pipa/'],
-];
-const CSS = `#by{position:fixed;z-index:9;left:22px;bottom:18px;display:flex;align-items:center;gap:20px;font-size:15px;line-height:1;color:var(--ink,#fff)}
-#by button{all:unset;position:relative;box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:space-between;width:80px;height:38px;padding:0 6px;border:1px solid;border-radius:19px;cursor:pointer;touch-action:manipulation}
-#by button::before{content:'';position:absolute;left:3px;top:3px;width:36px;height:30px;border-radius:15px;background:currentColor;transition:transform .45s cubic-bezier(.5,0,.2,1)}
-#by.on button::before{transform:translateX(36px)}
-#by svg{position:relative;width:26px;height:26px;margin:0 2px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transition:color .3s .1s}
-#by .ey{stroke-width:1.9}
-#by:not(.on) button svg:first-child,#by.on button svg:last-child{color:var(--inv,#13242a)}
-#by div{display:flex;align-items:center;gap:20px;visibility:hidden;opacity:0;transform:translateX(-10px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .45s}
-#by.on div{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-#by b{font-weight:600;white-space:nowrap}
-#by div svg{flex:none;margin:0 -8px 0 0;padding-left:20px;border-left:1px solid;box-sizing:content-box}
-#by a{color:inherit;text-decoration:none;padding:12px 0;opacity:.9}
-#by a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
-#by :focus-visible{outline:2px solid;outline-offset:3px}
-@media(max-width:760px){#by{left:14px;bottom:calc(10px + env(safe-area-inset-bottom))}#by div{position:absolute;left:4px;bottom:calc(100% + 12px);flex-direction:column;align-items:flex-start;gap:0;transform:translateY(8px)}#by b{padding-bottom:12px}#by div svg{margin:0 0 4px -2px;padding:0;border:0}}
-@media(prefers-reduced-motion:reduce){#by *,#by button::before{transition:none!important}}`;
-(() => {
-  const by = document.createElement('nav'), css = document.createElement('style'), svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; css.textContent = CSS; by.id = 'by';
-  by.innerHTML = `<button type="button" role="switch" aria-checked="false" aria-label="The man behind ${GAME}">${svg(ICON)}${svg(MAN)}</button><div><b>Rafa Ferla</b>${svg(PAD)}${GAMES.filter(g => g[0] !== GAME).map(g => `<a href="${g[1]}">${g[0]}</a>`).join('')}</div>`;
-  const b = by.firstChild; b.onclick = () => { b.setAttribute('aria-checked', by.classList.toggle('on')); b.blur(); };
-  for (const n of ['pointerdown', 'mousedown', 'touchstart']) by.addEventListener(n, e => e.stopPropagation(), { passive: true });
-  document.head.append(css); document.body.append(by);
-})();
-</script></html>
+<!-- The switch that links the games. It lives in one shared file; opening.ts says when it shows (body.menu). -->
+<script src="https://haphfles.github.io/games/games.js" defer></script>
+</html>
